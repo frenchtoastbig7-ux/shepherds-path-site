@@ -1,11 +1,22 @@
 // Keeps the guide readable offline once it has been opened. Same-origin files only: answered from the cache at once,
 // then refreshed from the network in the background for next time.
-const CACHE = "shepherds-path-v1";
+const CACHE = "shepherds-path-v2";
 const SHELL = [
   "./",
   "index.html",
   "icon.svg",
   "css/style.css",
+  "fonts/NewRocker-Regular.ttf",
+  "images/wordmark.png",
+  "images/sea-tile.jpg",
+  "images/tarot-frame.png",
+  "images/icon-32.png",
+  "images/sigils/cult.png",
+  "images/sigils/darkwood.png",
+  "images/sigils/anura.png",
+  "images/sigils/anchordeep.png",
+  "images/sigils/silk-cradle.png",
+  "images/sigils/woolhaven.png",
   "js/app.js",
   "js/store.js",
   "js/markdown.js",

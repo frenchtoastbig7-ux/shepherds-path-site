@@ -1,16 +1,21 @@
-/* Shepherd's Path: dark like the game's menus. Wine borders, crimson headings, amber kept for things you can miss. */
+/* Shepherd's Path: night-black panels with thick ink outlines, glowing scarlet, bone text, deep teal and sage, and a
+   spiky gothic display face (New Rocker, SIL OFL, in fonts/). Amber is kept for things you can miss. */
+@font-face { font-family: "New Rocker"; src: url("../fonts/NewRocker-Regular.ttf") format("truetype"); font-display: swap; }
 :root {
-  --bg: #100B0E;
-  --panel: #171015;
-  --panel-2: #1D1419;
-  --border: #4A2A30;
-  --text: #EDE2CD;
-  --muted: #B8A99C;
-  --gold: #E0434D;
-  --red: #E8A33D;
-  --serif: Georgia, "Times New Roman", Times, serif;
+  --bg: #120C10;
+  --panel: #1A1117;
+  --panel-2: #21161D;
+  --border: #5A1C26;
+  --ink: #050304;
+  --text: #F2E6CF;
+  --muted: #C4B3A4;
+  --gold: #E8293A;
+  --teal: #3FA39A;
+  --sage: #9DB58A;
+  --red: #FFB347;
+  --serif: "New Rocker", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --radius: 5px;
+  --radius: 14px;
   color-scheme: dark;
 }
 
@@ -18,7 +23,8 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: radial-gradient(ellipse at 50% -10%, rgba(232, 41, 58, 0.14), transparent 55%), var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   font: 16px/1.55 var(--sans);
   min-height: 100vh;
@@ -26,10 +32,10 @@ body {
   flex-direction: column;
 }
 h1, h2, h3, h4, h5, h6 { font-family: var(--serif); color: var(--gold); font-weight: normal; line-height: 1.25; margin: 0 0 0.5em; }
-h1 { font-size: 1.75rem; }
+h1 { font-size: 2rem; letter-spacing: 0.02em; text-shadow: 0 0 18px rgba(232, 41, 58, 0.45), 2px 2px 0 var(--ink); }
 h2 { font-size: 1.25rem; }
 h3, h4 { font-size: 1.1rem; }
-a { color: var(--gold); text-decoration-color: rgba(224, 67, 77, 0.45); text-underline-offset: 2px; }
+a { color: var(--gold); text-decoration-color: rgba(232, 41, 58, 0.45); text-underline-offset: 2px; }
 a:hover { text-decoration-color: var(--gold); }
 p { margin: 0 0 0.75em; }
 button { font: inherit; color: inherit; }
@@ -44,8 +50,9 @@ button { font: inherit; color: inherit; }
 /* ---------- Header and navigation ---------- */
 .top {
   position: sticky; top: 0; z-index: 5;
-  background: rgba(16, 11, 14, 0.96);
-  border-bottom: 1px solid var(--border);
+  background: rgba(18, 12, 16, 0.96);
+  border-bottom: 3px solid var(--ink);
+  box-shadow: 0 1px 0 var(--border);
   padding: 8px 16px 0;
   padding-top: max(8px, env(safe-area-inset-top));
 }
@@ -194,15 +201,16 @@ details li { margin: 4px 0; }
   display: flex; flex-direction: column; align-items: center; text-decoration: none;
   width: 64px;
 }
-.shield svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); transition: transform 0.15s; }
-.shield-body { fill: #171015; stroke: #4A2A30; stroke-width: 2; }
-.shield-line { fill: none; stroke: #E0434D; stroke-width: 1.4; }
-.shield text { fill: #E0434D; font-family: var(--serif); font-size: 18px; }
+.shield .sigil { width: 52px; height: 52px; filter: drop-shadow(0 0 8px rgba(232, 41, 58, 0.55)) drop-shadow(0 2px 0 #000); transition: transform 0.15s; }
+.shield-thorns { fill: var(--ink); }
+.shield-body { fill: #1A0E12; stroke: var(--ink); stroke-width: 3; }
+.shield-line { fill: none; stroke: #E8293A; stroke-width: 1.6; }
+.shield text { fill: #E8293A; font-family: var(--serif); font-size: 17px; }
 .shield .plate {
-  margin-top: 2px; background: rgba(16, 11, 14, 0.88); border: 1px solid #4A2A30; border-radius: 3px;
+  margin-top: 2px; background: rgba(10, 6, 9, 0.92); border: 2px solid var(--ink); border-radius: 999px; box-shadow: inset 0 0 0 1px #5A1C26;
   color: var(--text); font-family: var(--serif); font-size: 0.78rem; padding: 1px 6px; white-space: nowrap;
 }
-a.shield:hover svg, a.shield:focus-visible svg { transform: scale(1.1); }
+a.shield:hover .sigil, a.shield:focus-visible .sigil { transform: scale(1.1); }
 a.shield:hover .plate { color: var(--gold); border-color: var(--gold); }
 .shield.decorative svg { width: 24px; height: 27px; opacity: 0.75; }
 .shield.decorative .plate { font-size: 0.7rem; color: var(--muted); }
@@ -298,3 +306,25 @@ a.shield:hover .plate { color: var(--gold); border-color: var(--gold); }
 @media (min-width: 1000px) and (max-width: 1199px) {
   .meter { display: none; }
 }
+
+/* ---------- Ink: every card gets a thick black outline and a thin scarlet line inside it ---------- */
+.panel, .prose, .pane-detail, .note, .build, .outlook, .missable, .world-scroll, .map-frame {
+  border: 2.5px solid var(--ink);
+  box-shadow: inset 0 0 0 1px var(--border), 3px 4px 0 rgba(0, 0, 0, 0.6);
+}
+.build, .outlook { border-left: 2.5px solid var(--ink); box-shadow: inset 4px 0 0 var(--gold), inset 0 0 0 1px var(--border), 3px 4px 0 rgba(0, 0, 0, 0.6); }
+.missable { box-shadow: inset 4px 0 0 var(--red), inset 0 0 0 1px rgba(255, 179, 71, 0.35), 3px 4px 0 rgba(0, 0, 0, 0.6); }
+.button, button.button { border: 2px solid var(--ink); background: var(--gold); color: #FFF1E0; box-shadow: 2px 3px 0 var(--ink); border-radius: 999px; }
+.button:hover { background: #FF3B4B; }
+.tab { border: 2px solid var(--ink); border-radius: 999px; }
+.tab.on { background: var(--gold); color: #FFF1E0; }
+.flag { border-radius: 999px; }
+.tick input:checked + .box { background: var(--gold); border-color: var(--ink); }
+.bar { background: #2A1C24; border: 1px solid var(--ink); }
+.nav a { font-family: var(--serif); font-size: 1.02rem; letter-spacing: 0.02em; }
+.brand img { height: 40px; width: auto; display: block; filter: drop-shadow(0 0 10px rgba(232, 41, 58, 0.35)); }
+
+/* ---------- Tarot card header for cards, relics and fleeces (Gemini-painted frame) ---------- */
+.tarot { position: relative; width: 150px; aspect-ratio: 360 / 600; margin: 4px auto 14px; background: url("../images/tarot-frame.png") center / 100% 100% no-repeat; }
+.tarot-initial { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-family: var(--serif); font-size: 3.4rem; line-height: 1; color: var(--gold); text-shadow: 0 0 16px rgba(232, 41, 58, 0.6); }
+.tarot-name { position: absolute; left: 20%; right: 20%; bottom: 4.5%; text-align: center; font-family: var(--serif); font-size: 0.72rem; color: #1A0E12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

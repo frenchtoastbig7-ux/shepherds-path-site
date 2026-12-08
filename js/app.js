@@ -3,7 +3,7 @@
 
 import { store } from "./store.js";
 import { renderMarkdown, escapeHtml as esc } from "./markdown.js";
-import { drawWorld, setupCanvas, RegionMapView, KIND_COLOURS } from "./maps.js";
+import { drawWorld, seaReady, setupCanvas, RegionMapView, KIND_COLOURS } from "./maps.js";
 
 // ---------- Fixed vocabulary ----------
 
@@ -340,6 +340,7 @@ function viewEntry(id, inPane = false) {
     : "";
   return `<article class="entry">
     <p class="crumbs">${inPane ? "" : '<a href="#/explore" data-back>Back</a> · '}<span>${esc(KINDS[e.kind] || e.kind)}</span>${inPane ? ` · <a href="#/entry/${encodeURIComponent(e.id)}" data-full>Open as its own page</a>` : ""}</p>
+    ${["TAROT", "RELIC", "FLEECE"].includes(e.kind) ? `<div class="tarot" aria-hidden="true"><span class="tarot-initial">${esc(e.title.replace(/^The /, "")[0] || "")}</span><span class="tarot-name">${esc(e.title)}</span></div>` : ""}
     <h1>${esc(e.title)}</h1>
     <p class="row-meta">${meta(e)}</p>
     <div class="actions">${tick(e, done(e) ? "Done" : "Mark as done")}</div>
@@ -391,7 +392,7 @@ function viewMaps() {
     .filter(([name]) => REGION_MAP[name])
     .map(([name, [x, y]]) => {
       const decorative = false;
-      const inner = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle class="shield-body" cx="24" cy="24" r="21"/><circle class="shield-line" cx="24" cy="24" r="17"/><text x="24" y="30" text-anchor="middle">${esc(name[0])}</text></svg><span class="plate">${esc(name === "Cult" ? "The Cult" : name)}</span>`;
+      const inner = `<img class="sigil" src="images/sigils/${name.toLowerCase().replace(/ /g, "-")}.png" alt="" width="52" height="52"><span class="plate">${esc(name === "Cult" ? "The Cult" : name)}</span>`;
       const style = `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`;
       return decorative
         ? `<span class="shield decorative" style="${style}" aria-hidden="true">${inner}</span>`
@@ -425,6 +426,7 @@ function mountWorld() {
     }
   };
   draw();
+  seaReady.then(() => { if (document.getElementById("world-canvas")) draw(); });
   const observer = new ResizeObserver(() => draw());
   observer.observe(scroller);
   cleanup = () => observer.disconnect();

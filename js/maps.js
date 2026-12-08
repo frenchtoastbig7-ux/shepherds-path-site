@@ -4,13 +4,13 @@
 // ---------- Palettes ----------
 
 const WORLD = {
-  sea: "#3A2A3E",
-  seaDeep: "#2A1E2E",
-  land: "#5A4636",
+  sea: "#0E2A2D",
+  seaDeep: "#071719",
+  land: "#3B2A25",
   highland: "#CFC2AE",
-  river: "#4A3A50",
-  road: "#E3D5BC",
-  coast: "#120C10",
+  river: "#24605E",
+  road: "#F2E6CF",
+  coast: "#050304",
 };
 
 const INK = "#1C1418";
@@ -290,11 +290,20 @@ export function setupCanvas(canvas, w, h) {
 
 // ---------- The world map: earthy, painted ----------
 
+// The painted sea (Gemini art, see the app repo's content/ART_PROMPTS.md), tiled. Callers redraw once it has loaded.
+const SEA_TILE = new Image();
+export const seaReady = new Promise((resolve) => { SEA_TILE.onload = resolve; SEA_TILE.onerror = resolve; });
+SEA_TILE.src = "images/sea-tile.jpg";
+
 export function drawWorld(ctx, w, h, map) {
   const cam = new Camera(w, h, map.aspect, false);
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = WORLD.sea;
   ctx.fillRect(0, 0, w, h);
+  if (SEA_TILE.complete && SEA_TILE.naturalWidth) {
+    ctx.fillStyle = ctx.createPattern(SEA_TILE, "repeat");
+    ctx.fillRect(0, 0, w, h);
+  }
   const deep = ctx.createLinearGradient(0, 0, 0, h);
   deep.addColorStop(0, rgba(WORLD.seaDeep, 0));
   deep.addColorStop(1, rgba(WORLD.seaDeep, 0.6));
@@ -312,11 +321,14 @@ export function drawWorld(ctx, w, h, map) {
 
   // Coasts: a soft dark shore under each land mass, then the land itself.
   ctx.save();
-  ctx.shadowColor = "rgba(20,14,8,0.55)";
-  ctx.shadowBlur = 10;
+  // A hard ink drop shadow, as if each land were a cut-out card lying on the water.
+  ctx.shadowColor = "rgba(0,0,0,0.8)";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 3;
+  ctx.shadowOffsetY = 5;
   for (const shape of map.land) fillShape(ctx, shape, cam, WORLD.land);
   ctx.restore();
-  for (const shape of map.land) fillShape(ctx, shape, cam, WORLD.land, rgba(WORLD.coast, 0.8), 1.4);
+  for (const shape of map.land) fillShape(ctx, shape, cam, WORLD.land);
 
   // Painted regional colours, clipped to the land so their edges stay on shore.
   ctx.save();
@@ -341,6 +353,13 @@ export function drawWorld(ctx, w, h, map) {
     scatter(shape, cam, 15, 5, (x, y) => peak(ctx, x, y, 4.5, "rgba(60,45,30,0.6)", "rgba(80,65,50,0.25)"));
   }
   for (const shape of map.lowland || []) fillShape(ctx, shape, cam, rgba(WORLD.land, 0.5));
+  // Thick ink outlines over the coloured lands, like the game's hand-drawn line work.
+  ctx.restore();
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = WORLD.coast;
+  ctx.lineWidth = 3.2;
+  for (const shape of map.land) { ctx.beginPath(); trace(ctx, shape, true, cam); ctx.stroke(); }
   for (const shape of map.water) fillShape(ctx, shape, cam, WORLD.river, rgba(WORLD.coast, 0.6), 1);
   for (const path of map.rivers) river(ctx, path, cam, null, WORLD.river, 1.6);
   ctx.setLineDash([5, 4]);
