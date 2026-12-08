@@ -35,7 +35,8 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // The origin is shared with the other guides' sites, so only this guide's own old caches are removed.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("shepherds-path-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -47,8 +48,10 @@ self.addEventListener("fetch", (event) => {
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(request, { ignoreSearch: true });
       const network = fetch(request)
-        .then((response) => {
-          if (response.ok) cache.put(request, response.clone());
+        // The refresh settles only once the cache write has, so the worker is not stopped halfway through it; a failed
+        // write still hands back the network response.
+        .then(async (response) => {
+          if (response.ok) await cache.put(request, response.clone()).catch(() => {});
           return response;
         })
         .catch(() => cached);

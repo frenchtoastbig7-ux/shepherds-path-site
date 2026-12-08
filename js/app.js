@@ -590,6 +590,7 @@ function render(keepScroll = false) {
   // A tick on a region map only redraws the pins and the lists, so the map keeps its place and zoom.
   if (keepScroll && route === lastRoute && page === "maps" && arg && mapRefresh) {
     mapRefresh();
+    updateTop();
     return;
   }
   if (cleanup) {
@@ -639,6 +640,8 @@ function render(keepScroll = false) {
   const openDetails = keepScroll && detailsKey === lastDetailsKey ? [...view.querySelectorAll("details")].map((d) => d.open) : [];
   // The two panes scroll on their own, so their places are kept the same way the page's is.
   const paneScroll = keepScroll && route === lastRoute ? [".pane-list", ".pane-detail"].map((q) => view.querySelector(q)?.scrollTop ?? 0) : null;
+  // Replacing the page destroys the focused control; remember it so a keyboard or screen-reader user stays in place.
+  const refocus = keepScroll && route === lastRoute ? focusSelector(document.activeElement) : null;
   view.dataset.page = page;
   view.dataset.sub = arg ? "sub" : "";
   view.innerHTML = html;
@@ -653,8 +656,20 @@ function render(keepScroll = false) {
   }
   if (paneScroll) [".pane-list", ".pane-detail"].forEach((q, i) => view.querySelector(q) && (view.querySelector(q).scrollTop = paneScroll[i]));
   updateTop();
+  if (refocus) view.querySelector(refocus)?.focus({ preventScroll: true });
+  // A new page moves focus to its content, so screen readers start reading there.
+  else if (route !== lastRoute && lastRoute !== "") view.focus({ preventScroll: true });
   lastRoute = route;
   lastDetailsKey = detailsKey;
+}
+
+/** A selector that finds the same control again after a re-render, or null when the control has nothing stable. */
+function focusSelector(el) {
+  if (!el || el === view || !view.contains(el)) return null;
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  const attrs = [...el.attributes].filter((a) => a.name.startsWith("data-") || ["name", "value", "href", "aria-label"].includes(a.name));
+  if (!attrs.length) return null;
+  return el.tagName.toLowerCase() + attrs.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join("");
 }
 
 // ---------- Events (delegated, so re-rendering never loses them) ----------
@@ -765,7 +780,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 // Crossing between the phone and the wide layout redraws the page in the other shape.
-wideQuery.addEventListener("change", () => data.entries.length && render(true));
+wideQuery.addEventListener("change", () => ready && render(true));
 
 function message(text) {
   const el = document.getElementById("settings-msg");
@@ -773,16 +788,23 @@ function message(text) {
 }
 
 store.onChange(() => {
+  if (!ready) return;
   const keep = document.getElementById("settings-msg")?.textContent;
   render(true);
   if (keep) message(keep);
 });
-window.addEventListener("hashchange", () => render(false));
+window.addEventListener("hashchange", () => ready && render(false));
 
 // ---------- Start ----------
 
+// Nothing renders until the guide has loaded: an early or failed load would otherwise draw empty pages, or throw on
+// the maps page, and a failed load's message would be replaced on the next navigation.
+let ready = false;
 load()
-  .then(() => render(false))
+  .then(() => {
+    render(false);
+    ready = true;
+  })
   .catch((err) => {
     view.innerHTML = `<section class="panel warn"><h1>The guide could not load</h1><p>${esc(err.message)}</p><p class="muted">Open the site through a web server (see README.md), not as a file.</p></section>`;
   });

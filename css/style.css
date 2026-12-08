@@ -328,3 +328,4 @@ a.shield:hover .plate { color: var(--gold); border-color: var(--gold); }
 .tarot { position: relative; width: 150px; aspect-ratio: 360 / 600; margin: 4px auto 14px; background: url("../images/tarot-frame.png") center / 100% 100% no-repeat; }
 .tarot-initial { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-family: var(--serif); font-size: 3.4rem; line-height: 1; color: var(--gold); text-shadow: 0 0 16px rgba(232, 41, 58, 0.6); }
 .tarot-name { position: absolute; left: 20%; right: 20%; bottom: 4.5%; text-align: center; font-family: var(--serif); font-size: 0.72rem; color: #1A0E12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view:focus { outline: none; }
